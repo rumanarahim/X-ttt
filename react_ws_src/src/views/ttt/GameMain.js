@@ -6,6 +6,7 @@ import TweenMax from 'gsap'
 
 import rand_arr_elem from '../../helpers/rand_arr_elem'
 import rand_to_fro from '../../helpers/rand_to_fro'
+import { get_best_move, get_medium_move, get_random_move } from './CompMove'
 
 export default class SetName extends Component {
 
@@ -113,6 +114,7 @@ export default class SetName extends Component {
 			<div id='GameMain'>
 
 				<h1>Play {this.props.game_type}</h1>
+				{this.props.difficulty_level && (<h2>Difficulty: {this.props.difficulty_level.replace(/^./, char => char.toUpperCase())}</h2>)}
 
 				<div id="game_stat">
 					<div id="game_stat_msg">{this.state.game_stat}</div>
@@ -194,14 +196,8 @@ export default class SetName extends Component {
 	turn_comp () {
 
 		let { cell_vals } = this.state
-		let empty_cells_arr = []
 
-
-		for (let i=1; i<=9; i++) 
-			!cell_vals['c'+i] && empty_cells_arr.push('c'+i)
-		// console.log(cell_vals, empty_cells_arr, rand_arr_elem(empty_cells_arr))
-
-		const c = rand_arr_elem(empty_cells_arr)
+		const c = this.choose_comp_move()
 		cell_vals[c] = 'o'
 
 		TweenMax.from(this.refs[c], 0.7, {opacity: 0, scaleX:0, scaleY:0, ease: Power4.easeOut})
@@ -217,6 +213,21 @@ export default class SetName extends Component {
 		this.check_turn()
 	}
 
+	choose_comp_move() {
+		let { cell_vals } = this.state
+
+		switch(this.props.difficulty_level) {
+			case 'easy':
+				return get_random_move(cell_vals)
+			case 'medium':
+				return get_medium_move(cell_vals)
+			case 'hard':
+				return get_best_move(cell_vals)
+			default:
+				return get_random_move(cell_vals)			
+				
+		} 
+	}
 
 //	------------------------	------------------------	------------------------
 //	------------------------	------------------------	------------------------

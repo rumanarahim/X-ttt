@@ -5,6 +5,7 @@ import SetName from './SetName'
 import SetGameType from './SetGameType'
 
 import GameMain from './GameMain'
+import SetDifficultyLevel from './SetDifficultyLevel'
 
 export default class Ttt extends Component {
 
@@ -40,8 +41,12 @@ export default class Ttt extends Component {
 					{game_step == 'set_game_type' && <SetGameType 
 														onSetType={this.saveGameType.bind(this)} 
 													/>}
+					{game_step == 'set_difficulty_level' && <SetDifficultyLevel 
+														onSetDifficultyLevel={this.saveDifficultyLevel.bind(this)} 
+													/>}								
 					{game_step == 'start_game' && <GameMain 
 														game_type={this.state.game_type}
+														difficulty_level={this.state.difficulty_level}
 														onEndGame={this.gameEnd.bind(this)} 
 													/>}
 
@@ -66,11 +71,18 @@ export default class Ttt extends Component {
 
 		this.upd_game_step()
 	}
+//	------------------------	------------------------	------------------------
 
+	saveDifficultyLevel(l) {
+		this.state.difficulty_level = l
+
+		this.upd_game_step()
+	}
 //	------------------------	------------------------	------------------------
 
 	gameEnd (t) {
 		this.state.game_type = null
+		this.state.difficulty_level = null
 
 		this.upd_game_step()
 	}
@@ -93,6 +105,8 @@ export default class Ttt extends Component {
 			return 'set_name'
 		else if (!this.state.game_type)
 			return 'set_game_type'
+		else if (this.state.game_type === 'comp' && !this.state.difficulty_level)
+			return 'set_difficulty_level'
 		else
 			return 'start_game'
 	}
